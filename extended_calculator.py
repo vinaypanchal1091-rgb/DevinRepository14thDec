@@ -9,6 +9,8 @@ Usage:
     python3 extended_calculator.py "exp(2) * e"     # evaluate a single expression
 """
 
+from __future__ import annotations
+
 import ast
 import math
 import sys
@@ -35,9 +37,10 @@ _HANDLED_ERRORS = (ValueError, ZeroDivisionError, OverflowError, RecursionError)
 
 _MAX_DEPTH = 200
 _MAX_POW_EXPONENT = 10_000
+_MAX_POW_RESULT_BITS = 1_000_000
 
 
-def evaluate(expression):
+def evaluate(expression: str) -> int | float:
     """Evaluate an expression string and return the result.
 
     Supports +, -, *, /, //, %, **, parentheses, unary +/-,
@@ -51,7 +54,7 @@ def evaluate(expression):
     return _eval_node(tree.body, _MAX_DEPTH)
 
 
-def _eval_node(node, depth):
+def _eval_node(node: ast.AST, depth: int) -> int | float:
     if depth <= 0:
         raise ValueError("Expression too deeply nested")
     if isinstance(node, ast.Constant):
@@ -70,8 +73,12 @@ def _eval_node(node, depth):
             raise ValueError(f"Unsupported operator: {ast.dump(node.op)}")
         left = _eval_node(node.left, depth - 1)
         right = _eval_node(node.right, depth - 1)
-        if op.__name__ == "pow" and isinstance(right, (int, float)) and abs(right) > _MAX_POW_EXPONENT:
-            raise ValueError("Exponent too large")
+        if isinstance(node.op, ast.Pow):
+            if isinstance(right, (int, float)) and abs(right) > _MAX_POW_EXPONENT:
+                raise ValueError("Exponent too large")
+            if isinstance(left, int) and isinstance(right, int) and right > 0:
+                if right * max(left.bit_length(), 1) > _MAX_POW_RESULT_BITS:
+                    raise ValueError("Power result too large")
         return op(left, right)
     if isinstance(node, ast.UnaryOp):
         op = _UNARY_OPERATORS.get(type(node.op))
@@ -95,7 +102,7 @@ def _eval_node(node, depth):
     raise ValueError(f"Unsupported expression: {ast.dump(node)}")
 
 
-def run_repl():
+def run_repl() -> None:
     print("Extended Calculator — supports e, pi, tau and exp/ln/log/log2/log10/sqrt/pow.")
     print("Type 'quit' or 'exit' (or press Ctrl-D) to leave.")
     while True:
@@ -114,7 +121,7 @@ def run_repl():
             print(f"Error: {exc}")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     if len(argv) > 1:
         if argv[1] in ("-h", "--help"):
             print(__doc__)

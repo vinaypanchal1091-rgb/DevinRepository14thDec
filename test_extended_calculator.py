@@ -138,6 +138,13 @@ class TestGuards:
         with pytest.raises(ValueError, match="Exponent too large"):
             evaluate("9 ** 9 ** 9")
 
+    def test_exponent_bomb_via_huge_base_blocked(self):
+        with pytest.raises(ValueError, match="too large"):
+            evaluate("(9 ** 9999) ** 9999")
+
+    def test_reasonable_power_allowed(self):
+        assert evaluate("10 ** 100") == 10**100
+
     def test_deep_expression_raises_valueerror_not_crash(self):
         with pytest.raises(ValueError, match="deeply nested"):
             evaluate("1+" * 3000 + "1")
