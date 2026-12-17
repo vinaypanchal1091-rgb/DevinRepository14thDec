@@ -4,15 +4,18 @@ Rules for all coding work in this repository.
 
 ## Rules
 
-1. **Follow Python PEP 8 coding standards** — naming conventions, 4-space
-   indentation, ≤79 char lines, ordered imports, PEP 257 docstrings.
-2. **Use type hints for functions** — annotate all parameters and return
-   types on public functions (e.g. `def evaluate(expression: str) -> float:`).
-3. **Use pytest for unit testing** — write tests with pytest in files named
-   `test_*.py`; run them with `.venv/bin/python -m pytest`.
-4. **Add exception handling** — catch specific exceptions, never bare
-   `except:`; don't swallow errors silently; handle expected failure modes
-   (bad input, I/O, recursion, domain errors).
+1. **Follow standard Java coding conventions** (Google Java Style) —
+   `UpperCamelCase` types, `lowerCamelCase` methods/fields,
+   `UPPER_SNAKE_CASE` constants, 2-space indentation, ≤100 char lines, no
+   wildcard imports, Javadoc on public types and methods.
+2. **Use precise types** — declare explicit parameter and return types on
+   public methods; avoid raw types and unchecked casts; keep classes and
+   members as narrowly visible as possible.
+3. **Use JUnit 5 for unit testing** — put tests under `src/test/java` in
+   classes named `*Test`; run them with `./mvnw test`.
+4. **Add exception handling** — catch specific exceptions, never catch
+   `Exception`/`Throwable` broadly; don't swallow errors silently; handle
+   expected failure modes (bad input, I/O, deep nesting, domain errors).
 5. **Avoid hardcoded credentials** — no API keys, passwords, or tokens in
    source; read secrets from environment variables or a secrets manager.
 6. **Run tests before completing a task** — execute the test suite and
@@ -21,11 +24,13 @@ Rules for all coding work in this repository.
 ## Project commands
 
 ```bash
-# Run the existing unittest suite (pre-dates the pytest rule)
-python3 -m unittest test_calculator -v
+# Build, run tests and package target/calculator.jar
+./mvnw package
 
-# Run pytest (preferred for new tests; pytest lives in .venv)
-.venv/bin/python -m pytest
+# Run the test suite only
+./mvnw test
 
-# First-time setup: python3 -m venv .venv && .venv/bin/pip install pytest
+# Run the calculators
+java -jar target/calculator.jar "2 + 3 * 4"
+java -cp target/calculator.jar com.example.calculator.ExtendedCalculator "exp(2) * e"
 ```
